@@ -1,0 +1,173 @@
+# SkriptNetworkAddon Guide
+-------------------------
+**Version:** 1.0
+**Author:** FadeFancy
+
+## 📌 Overview
+This addon allows your Skript server to communicate with other servers in your network. 
+It supports:
+- **Network Variables:** Sync variables across all servers (Requires Redis/MySQL).
+- **Cross-Server Commands:** Execute commands on other servers.
+- **BungeeCord Messaging:** Kick players, send messages, switch servers.
+- **Broadcasting:** Broadcast alerts to the entire network or specific servers.
+- **Player Tracking:** Check online status and player counts globally.
+
+---
+
+## ⚙️ Configuration
+The plugin uses `config.yml` to set up connections.
+- **Database:** SQLite (default) or MySQL + Redis.
+- **Redis Requirement:** For instant Cross-Server Variables and Commands, **Redis is required**.
+- **Mode:** If you don't have Redis, the plugin runs in "Local Mode" (only BungeeCord features like Kick/Connect work).
+
+---
+
+## 📖 Syntax Guide
+
+### 1. Network Variables (Redis Required)
+Variables shared across all servers.
+Supported Types: `String`, `Number`, `Boolean`.
+
+```skript
+# Set a global variable
+set network variable "global.maintenance" to "true"
+
+# Read a global variable
+set {_maint} to network variable "global.maintenance"
+
+# Add/Remove (Atomic - safe for counters)
+add 1 to network variable "global.total_kills"
+```
+
+### 2. Network Management (BungeeCord)
+Works without Redis! Uses BungeeCord Plugin Messaging.
+
+**Network Player Type:**
+Used primarily for the **Kick** command or variables.
+**Note:** Implicit parsing is disabled. You cannot use `parsed as network player`.
+```skript
+set {_target} to network player "M7MED1"
+```
+
+**Send a Message:**
+Sends a chat message to a player on ANY server.
+```skript
+# Syntax: send network message %string% to [network] player %string%
+# Note: Use the player's NAME (String), not a Network Player object.
+send network message "&cHello from another server!" to "Notch"
+```
+
+**Connect Player:**
+Send a player to another server.
+```skript
+# Syntax: send %player% to network server %string%
+send player to network server "Lobby-1"
+```
+
+**Teleport/Connect to Network Player:**
+Teleport a local player to the server of a network player.
+```skript
+# Syntax: connect %player% to network player %string%
+connect player to network player "Notch"
+```
+
+**Kick Player (Global):**
+Kick a player from the entire network (Proxy).
+Supports both Name (String) and Network Player objects.
+```skript
+# Syntax: kick network player %string/object% [due to %string%]
+kick network player "Hacker123" due to "&cBanned"
+kick network player {_target}
+```
+
+### 3. Cross-Server Commands (Redis Required)
+Execute commands on remote servers.
+
+**Execute on Specific Server:**
+```skript
+# Syntax: execute console command %string% on [network] server %string%
+execute console command "say Hello!" on server "Creative"
+```
+
+**Execute on ALL Servers:**
+```skript
+# Syntax: execute console command %string% on [network] server "ALL"
+execute console command "stop" on server "ALL"
+```
+
+**Execute on Specific Player's Server:**
+Finds the player and runs the command on THAT server.
+```skript
+# Syntax: execute console command %string% on [network] player %string%
+# Note: Use the player's NAME.
+execute console command "eco give %arg-1% 100" on network player "Notch"
+```
+
+**Execute Command BY Network Player:**
+Make a player execute a command on their current server (as themselves).
+```skript
+# Syntax: execute command %string% by network player %string%
+execute command "spawn" by network player "Notch"
+```
+
+### 4. Broadcasting (Redis Required)
+Broadcast a message to all servers or specific ones.
+
+```skript
+# Broadcast to ALL servers
+broadcast network message "&c&lALERT: &eNetwork restart in 5m!"
+
+# Broadcast to SPECIFIC servers
+# Syntax: ... in [servers] %strings%
+broadcast network message "&aEvent starting!" in servers "Skywars-1", "Skywars-2"
+```
+
+### 5. Player & Server Tracking
+Check status of servers and players.
+
+```skript
+# Check if a server is online
+if network server "Hub-1" is online:
+    broadcast "Hub is open!"
+
+# Get Player Count
+set {_count} to network player count of "Hub-1"
+set {_total} to network global player count
+
+# Find a player's server
+# Syntax: [the] network server of [player] %string/player%
+set {_server} to network server of player "Notch"
+
+# Find PREVIOUS server
+# Syntax: [the] previous [network] server of %string%
+set {_last} to previous network server of "Notch"
+
+# Check Latency (Ping)
+# Syntax: latency of network player %string/player%
+set {_ping} to latency of network player "Notch"
+```
+
+### 6. Network Files
+Manage files with a separate syntax to avoid conflicts.
+
+```skript
+create network file "test.txt"
+write "Hello" to network file "test.txt"
+delete network file "test.txt"
+set {_data} to content of network file "test.txt"
+```
+
+---
+
+## 🛠 Troubleshooting
+
+**"Commands don't work?"**
+- Check if Redis is enabled in `config.yml`. Cross-server commands NEED Redis.
+- If using `kick`, ensure you are testing with at least 1 player online (to send the packet).
+- `send network message` now supports **Redis/SQL Fallback**, so it works even if the server is empty (from console).
+
+**"Crash on startup?"**
+- Ensure your Database credentials in `config.yml` are correct.
+- If you don't use MySQL/Redis, set `type: SQLITE` in `config.yml`.
+
+---

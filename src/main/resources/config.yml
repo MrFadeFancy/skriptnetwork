@@ -1,0 +1,47 @@
+# Database Configuration
+database:
+  # Type of database: 
+  # - "MYSQL_REDIS":  Saves to MySQL, uses Redis for instant updates. (REQUIRED)
+  type: SQLITE
+  
+  # MySQL Connection Settings
+  mysql:
+    host: localhost
+    port: 3306
+    database: skriptnetwork
+    username: root
+    password: password
+    # Connection Pool Settings
+    pool-size: 10
+    connection-timeout: 5000 # ms
+
+# Redis Configuration
+# (Enabled automatically if type contains "_REDIS" or "REDIS_ONLY")
+
+
+redis:
+  host: "localhost"
+  port: 6379
+  username: "default"
+  password: ""
+  # SSL connection
+  ssl: false
+
+
+# General Settings
+general:
+  # The unique name of this server (MUST match BungeeCord config name for consistency)
+  server-name: Server-1
+  debug: false
+  # Heartbeat interval in ticks (20 ticks = 1 second)
+  # Lower = Faster updates but more DB usage
+  heartbeat-interval: 20
+  # Time in milliseconds to consider a server offline (Default: 3000ms = 3s)
+  # MUST be higher than (heartbeat-interval * 50) + latency buffer
+  offline-timeout: 3000
+
+# Messages (Not much to message, but for errors/console)
+messages:
+  prefix: '&8[&bSkriptNetwork&8] &7'
+  no-permission: '&cYou do not have permission.'
+  error-occurred: '&cAn error occurred.'
